@@ -1,0 +1,110 @@
+{% extends 'todo_app/base.html' %}
+
+{% block title %}Your Tasks{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Your Tasks</h2>
+
+<a href="{% url 'task-create' %}" class="btn btn-success btn-rounded mb-4">
+  <i class="bi bi-plus-circle"></i> Add New Task
+</a>
+
+<form method="get" class="row g-3 mb-4">
+  <div class="col-auto">
+    <select name="status" class="form-select" onchange="this.form.submit()">
+      <option value="">All Status</option>
+      <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+      <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Completed</option>
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="priority" class="form-select" onchange="this.form.submit()">
+      <option value="">All Priorities</option>
+      <option value="high" {% if request.GET.priority == 'high' %}selected{% endif %}>High</option>
+      <option value="medium" {% if request.GET.priority == 'medium' %}selected{% endif %}>Medium</option>
+      <option value="low" {% if request.GET.priority == 'low' %}selected{% endif %}>Low</option>
+    </select>
+  </div>
+</form>
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if page_obj %}
+            {% for task in page_obj %}
+            <tr class="{% if task.status == 'pending' and task.due_date and task.due_date < today %}table-danger{% elif task.status == 'completed' %}table-success{% endif %}">
+                <td>{{ task.title }}</td>
+                <td>{{ task.description|linebreaksbr }}</td>
+                <td>{{ task.due_date|default:"-" }}</td>
+                <td>
+                    {% if task.status == 'completed' %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> Completed</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> Pending</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if task.priority == 'high' %}
+                        <span class="badge bg-danger">High</span>
+                    {% elif task.priority == 'medium' %}
+                        <span class="badge bg-warning text-dark">Medium</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Low</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'task-toggle-status' task.pk %}" class="btn btn-sm btn-outline-primary btn-rounded me-1" title="Toggle Status">
+                        {% if task.status == 'pending' %}<i class="bi bi-check-lg"></i>{% else %}<i class="bi bi-arrow-counterclockwise"></i>{% endif %}
+                    </a>
+                    <a href="{% url 'task-update' task.pk %}" class="btn btn-sm btn-warning btn-rounded me-1" title="Edit"><i class="bi bi-pencil"></i></a>
+                    <a href="{% url 'task-delete' task.pk %}" class="btn btn-sm btn-danger btn-rounded" title="Delete"><i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">No tasks found.</td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="6" class="text-center">No tasks found.</td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="Task list pagination">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}">Previous</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+      {% endif %}
+
+      <li class="page-item disabled">
+          <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      </li>
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}">Next</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">Next</span></li>
+      {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

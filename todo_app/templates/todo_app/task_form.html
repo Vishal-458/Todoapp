@@ -1,0 +1,49 @@
+{% extends 'todo_app/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">{{ title }}</h2>
+<form method="post" novalidate>
+    {% csrf_token %}
+    <div class="mb-3">
+        {{ form.title.label_tag }} 
+        {{ form.title }}
+        {% for error in form.title.errors %}
+            <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+    </div>
+    <div class="mb-3">
+        {{ form.description.label_tag }}
+        {{ form.description }}
+        {% for error in form.description.errors %}
+            <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        {{ form.due_date.label_tag }}
+        {{ form.due_date }}
+        {% for error in form.due_date.errors %}
+            <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-4 mb-3">
+        {{ form.status.label_tag }}
+        {{ form.status }}
+        {% for error in form.status.errors %}
+            <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="col-md-4 mb-3">
+        {{ form.priority.label_tag }}
+        {{ form.priority }}
+        {% for error in form.priority.errors %}
+            <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-rounded mt-3">Save</button>
+    <a href="{% url 'task-list' %}" class="btn btn-secondary btn-rounded mt-3 ms-2">Cancel</a>
+</form>
+{% endblock %}
